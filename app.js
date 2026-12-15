@@ -45,8 +45,10 @@
   // 2. MUSIC CONFIG (Harry Styles - Coming Up Roses Outro)
   // ---------------------------------------------------------
   const YT_VIDEO_ID = 'M4qX5wzx-wY';
-  const CLIP_START = 204; // 3:24 - "It's only me and you"
-  const CLIP_END = 248;   // 4:08 - End of "La-la-la-la, la"
+  const CLIP_START = 204;     // 3:24 - "It's only me and you"
+  const CLIP_END = 248;       // 4:08 - End of "La-la-la-la, la"
+  const CLIP_LOOP_AT = 245.5; // Loop right before YT reaches ENDED screen
+  const LOCAL_AUDIO_CANDIDATES = ['./lagu.mp3', './music.mp3'];
 
   // ---------------------------------------------------------
   // 3. DOM REFERENCES
@@ -76,6 +78,8 @@
   const restartClipBtn = document.getElementById('restartClipBtn');
   const loopClipBtn = document.getElementById('loopClipBtn');
   const audioNotice = document.getElementById('audioNotice');
+  const localAudio = document.getElementById('localAudio');
+  const ytMiniWrap = document.getElementById('ytMiniWrap');
   const lyricLines = Array.from(document.querySelectorAll('.lyric-line'));
 
   // Gallery DOM
@@ -120,10 +124,13 @@
 
   let ytPlayer = null;
   let ytReady = false;
+  let useLocalAudio = false;
+  let localClipIsTrimmed = false;
   let pendingPlayOnReady = false;
   let isPlaying = false;
   let loopClip = true;
   let progressTicker = null;
+  let lastSeekAt = 0;
 
   let particlesEnabled = true;
   let hugCount = 0;
@@ -166,23 +173,71 @@
   });
 
   // ---------------------------------------------------------
-  // 7. YOUTUBE PLAYER (COMING UP ROSES - 3:24 TO 4:08)
+  // 7. MUSIC PLAYER (LOCAL MP3 IF PRESENT, OTHERWISE YOUTUBE)
   // ---------------------------------------------------------
   if (window.location.protocol === 'file:') {
     audioNotice.classList.remove('hidden');
   }
 
+  // Detect optional local lagu.mp3 / music.mp3 for 100% seamless offline loop
+  (async function detectLocalAudio() {
+    if (window.location.protocol === 'file:') return;
+    for (const candidate of LOCAL_AUDIO_CANDIDATES) {
+      try {
+        const res = await fetch(candidate, { method: 'HEAD' });
+        if (res.ok) {
+          useLocalAudio = true;
+          localAudio.src = candidate;
+          if (ytMiniWrap) ytMiniWrap.classList.add('hidden');
+          audioNotice.classList.add('hidden');
+          localAudio.addEventListener('loadedmetadata', () => {
+            // If file is already trimmed (< 90s), play 0..duration mapped to 204..248 lyrics
+            localClipIsTrimmed = localAudio.duration > 0 && localAudio.duration < 90;
+            if (!localClipIsTrimmed) {
+              localAudio.currentTime = CLIP_START;
+            }
+          });
+          localAudio.addEventListener('play', () => {
+            setPlayingUI(true);
+            startProgressLoop();
+          });
+          localAudio.addEventListener('pause', () => {
+            setPlayingUI(false);
+            stopProgressLoop();
+          });
+          localAudio.addEventListener('ended', () => {
+            if (loopClip) {
+              localAudio.currentTime = localClipIsTrimmed ? 0 : CLIP_START;
+              localAudio.play().catch(() => {});
+            } else {
+              setPlayingUI(false);
+              stopProgressLoop();
+            }
+          });
+          if (pendingPlayOnReady) {
+            pendingPlayOnReady = false;
+            playFrom(CLIP_START);
+          }
+          break;
+        }
+      } catch (_) {
+        // Ignore and fall back to YouTube
+      }
+    }
+  })();
+
   window.onYouTubeIframeAPIReady = function onYouTubeIframeAPIReady() {
+    if (useLocalAudio) return;
     if (typeof window.YT === 'undefined' || !window.YT.Player) return;
 
     ytPlayer = new window.YT.Player('ytPlayer', {
-      height: '120',
-      width: '120',
+      height: '150',
+      width: '100%',
       videoId: YT_VIDEO_ID,
       playerVars: {
         autoplay: 0,
-        controls: 0,
-        disablekb: 1,
+        controls: 1,
+        disablekb: 0,
         fs: 0,
         modestbranding: 1,
         playsinline: 1,
@@ -195,14 +250,14 @@
       events: {
         onReady: () => {
           ytReady = true;
-          ytPlayer.seekTo(CLIP_START, true);
+          if (useLocalAudio) return;
           if (pendingPlayOnReady) {
-            ytPlayer.seekTo(CLIP_START, true);
-            ytPlayer.playVideo();
             pendingPlayOnReady = false;
+            playFrom(CLIP_START);
           }
         },
         onStateChange: (event) => {
+          if (useLocalAudio) return;
           const YTState = window.YT.PlayerState;
           if (event.data === YTState.PLAYING) {
             setPlayingUI(true);
@@ -212,15 +267,16 @@
             stopProgressLoop();
           } else if (event.data === YTState.ENDED) {
             if (loopClip) {
-              ytPlayer.seekTo(CLIP_START, true);
-              ytPlayer.playVideo();
+              playFrom(CLIP_START, true);
             } else {
               setPlayingUI(false);
               stopProgressLoop();
+              updateProgressUI(CLIP_END);
             }
           }
         },
         onError: () => {
+          if (useLocalAudio) return;
           audioNotice.classList.remove('hidden');
           setPlayingUI(false);
         },
@@ -228,17 +284,47 @@
     });
   };
 
-  function startMusicFromOutro() {
-    if (ytReady && ytPlayer && typeof ytPlayer.playVideo === 'function') {
-      ytPlayer.seekTo(CLIP_START, true);
-      ytPlayer.playVideo();
+  function playFrom(targetSec, forceReload = false) {
+    const nowMs = Date.now();
+    lastSeekAt = nowMs;
+
+    if (useLocalAudio) {
+      const audioTime = localClipIsTrimmed
+        ? Math.max(0, targetSec - CLIP_START)
+        : targetSec;
+      localAudio.currentTime = audioTime;
+      localAudio.play().catch(() => {});
       setPlayingUI(true);
+      return;
+    }
+
+    if (!ytReady || !ytPlayer) {
+      pendingPlayOnReady = true;
+      return;
+    }
+
+    const ytState = ytPlayer.getPlayerState ? ytPlayer.getPlayerState() : -1;
+    // If YouTube already ended or was explicitly requested to reload, loadVideoById guarantees clean replay
+    if (forceReload || ytState === 0 || ytState === -1 || ytState === 5) {
+      ytPlayer.loadVideoById({
+        videoId: YT_VIDEO_ID,
+        startSeconds: targetSec,
+      });
+    } else {
+      ytPlayer.seekTo(targetSec, true);
+      ytPlayer.playVideo();
+    }
+    setPlayingUI(true);
+  }
+
+  function startMusicFromOutro() {
+    if (useLocalAudio || (ytReady && ytPlayer)) {
+      playFrom(CLIP_START);
     } else {
       pendingPlayOnReady = true;
-      // Show helpful fallback notice if YouTube script couldn't load offline
       setTimeout(() => {
-        if (!ytReady) audioNotice.classList.remove('hidden');
-      }, 3200);
+        if (!ytReady && !useLocalAudio) audioNotice.classList.remove('hidden');
+      }, 3500);
     }
   }
 
@@ -254,26 +340,40 @@
   }
 
   playPauseBtn.addEventListener('click', () => {
+    if (useLocalAudio) {
+      if (localAudio.paused) {
+        if (localAudio.ended) {
+          playFrom(CLIP_START);
+        } else {
+          localAudio.play().catch(() => {});
+        }
+      } else {
+        localAudio.pause();
+      }
+      return;
+    }
+
     if (!ytReady || !ytPlayer) {
       startMusicFromOutro();
       return;
     }
-    if (isPlaying) {
+
+    const ytState = ytPlayer.getPlayerState ? ytPlayer.getPlayerState() : -1;
+    if (isPlaying && ytState === 1) {
       ytPlayer.pauseVideo();
     } else {
       const current = ytPlayer.getCurrentTime ? ytPlayer.getCurrentTime() : CLIP_START;
-      if (current < CLIP_START || current >= CLIP_END) {
-        ytPlayer.seekTo(CLIP_START, true);
+      const needsRestart = ytState === 0 || current < CLIP_START || current >= CLIP_LOOP_AT;
+      if (needsRestart) {
+        playFrom(CLIP_START, ytState === 0);
+      } else {
+        ytPlayer.playVideo();
       }
-      ytPlayer.playVideo();
     }
   });
 
   restartClipBtn.addEventListener('click', () => {
-    if (ytReady && ytPlayer) {
-      ytPlayer.seekTo(CLIP_START, true);
-      ytPlayer.playVideo();
-    }
+    playFrom(CLIP_START, true);
     updateProgressUI(CLIP_START);
   });
 
@@ -287,10 +387,7 @@
   lyricLines.forEach((line) => {
     line.addEventListener('click', () => {
       const t = Number(line.dataset.time) || CLIP_START;
-      if (ytReady && ytPlayer) {
-        ytPlayer.seekTo(t, true);
-        ytPlayer.playVideo();
-      }
+      playFrom(t);
       updateProgressUI(t);
     });
   });
@@ -300,24 +397,34 @@
     const rect = progressTrack.getBoundingClientRect();
     const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
     const targetSec = CLIP_START + ratio * (CLIP_END - CLIP_START);
-    if (ytReady && ytPlayer) {
-      ytPlayer.seekTo(targetSec, true);
-    }
+    playFrom(targetSec);
     updateProgressUI(targetSec);
   });
 
   function startProgressLoop() {
     stopProgressLoop();
     progressTicker = setInterval(() => {
-      if (!ytReady || !ytPlayer || !ytPlayer.getCurrentTime) return;
-      const now = ytPlayer.getCurrentTime();
-      if (now >= CLIP_END) {
+      let now = CLIP_START;
+      if (useLocalAudio) {
+        now = localClipIsTrimmed ? CLIP_START + localAudio.currentTime : localAudio.currentTime;
+      } else {
+        if (!ytReady || !ytPlayer || !ytPlayer.getCurrentTime) return;
+        now = ytPlayer.getCurrentTime();
+      }
+
+      // Guard against re-triggering right after a seek
+      if (Date.now() - lastSeekAt > 1200 && now >= CLIP_LOOP_AT) {
         if (loopClip) {
-          ytPlayer.seekTo(CLIP_START, true);
-        } else {
-          ytPlayer.pauseVideo();
+          playFrom(CLIP_START, false);
+          updateProgressUI(CLIP_START);
+          return;
         }
-        return;
+        if (now >= CLIP_END) {
+          if (useLocalAudio) localAudio.pause();
+          else ytPlayer.pauseVideo();
+          updateProgressUI(CLIP_END);
+          return;
+        }
       }
       updateProgressUI(now);
     }, 250);

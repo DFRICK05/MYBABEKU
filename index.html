@@ -24,10 +24,8 @@
     <div class="glow glow-3"></div>
   </div>
 
-  <!-- Hidden YouTube Player mount (driven by YouTube IFrame API) -->
-  <div class="yt-hidden-wrap" aria-hidden="true">
-    <div id="ytPlayer"></div>
-  </div>
+  <!-- Optional Local Audio Fallback (if lagu.mp3 / music.mp3 exists) -->
+  <audio id="localAudio" preload="auto"></audio>
 
   <!-- =========================================================
        STAGE 1: ENVELOPE / GIFT COVER SCREEN
@@ -165,6 +163,11 @@
         >
           ↗ YouTube
         </a>
+      </div>
+
+      <!-- Compact Visible YouTube Player (prevents YouTube hidden-iframe pause/blocks) -->
+      <div class="yt-mini-wrap" id="ytMiniWrap">
+        <div id="ytPlayer"></div>
       </div>
 
       <!-- Fallback notice if opened via file:// or embed blocked -->

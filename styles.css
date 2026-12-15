@@ -145,15 +145,21 @@ body {
   }
 }
 
-.yt-hidden-wrap {
-  position: fixed;
-  width: 1px;
-  height: 1px;
-  opacity: 0.001;
-  pointer-events: none;
+.yt-mini-wrap {
+  margin-top: 14px;
+  border-radius: 14px;
   overflow: hidden;
-  bottom: 0;
-  right: 0;
+  border: 1px solid var(--surface-border);
+  background: #14080e;
+  width: 100%;
+  height: 150px;
+}
+
+.yt-mini-wrap iframe {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border: 0;
 }
 
 /* =========================================================
