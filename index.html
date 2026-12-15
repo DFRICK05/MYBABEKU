@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Only Me & You — For My Pretty Love 🌹</title>
+  <meta name="description" content="A little digital gift made just for you, my pretty, cute, and adorable love." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Ambient floating rose petals & sparkles -->
+  <canvas id="petalCanvas" aria-hidden="true"></canvas>
+
+  <!-- Soft background ambient glows -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+    <div class="glow glow-3"></div>
+  </div>
+
+  <!-- Hidden YouTube Player mount (driven by YouTube IFrame API) -->
+  <div class="yt-hidden-wrap" aria-hidden="true">
+    <div id="ytPlayer"></div>
+  </div>
+
+  <!-- =========================================================
+       STAGE 1: ENVELOPE / GIFT COVER SCREEN
+       ========================================================= -->
+  <section id="introOverlay" class="intro-overlay" aria-label="Gift envelope cover">
+    <div class="intro-card">
+      <div class="intro-badge">
+        <span class="pulse-dot"></span>
+        <span>A Little Gift For You</span>
+      </div>
+
+      <h1 class="intro-title">
+        For My Pretty,<br />
+        <em>Cute &amp; Adorable</em> Love
+      </h1>
+
+      <p class="intro-subtitle">
+        Put your volume up a little, take a deep breath, and tap the sealed letter below 🌹
+      </p>
+
+      <button id="openGiftBtn" class="envelope-btn" type="button" aria-label="Open your romantic gift">
+        <div class="envelope" id="envelopeVisual">
+          <div class="envelope-back"></div>
+          <div class="envelope-letter">
+            <span class="letter-mini-label">only me &amp; you</span>
+            <span class="letter-mini-heart">♥</span>
+          </div>
+          <div class="envelope-front"></div>
+          <div class="envelope-flap"></div>
+          <div class="wax-seal" aria-hidden="true">
+            <span>❤</span>
+          </div>
+        </div>
+        <span class="open-cta">
+          <span>Tap to Open</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"></path>
+            <path d="m12 5 7 7-7 7"></path>
+          </svg>
+        </span>
+      </button>
+
+      <p class="intro-footnote">♪ Coming Up Roses — Harry Styles (Outro Cut)</p>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       STAGE 2: MAIN ROMANTIC WEBSITE
+       ========================================================= -->
+  <main id="mainApp" class="main-app is-hidden">
+    <!-- Top floating bar -->
+    <header class="top-bar">
+      <div class="top-pill">
+        <span class="rose-icon">🌹</span>
+        <span>MYBABEKU</span>
+      </div>
+
+      <div class="top-actions">
+        <button id="toggleParticlesBtn" class="icon-pill-btn" type="button" title="Toggle floating petals" aria-label="Toggle floating petals">
+          <span>🌸</span>
+          <span class="btn-label-sm">Petals</span>
+        </button>
+        <button id="toggleThemeBtn" class="icon-pill-btn" type="button" title="Switch Rose / Velvet Night mood" aria-label="Switch color mood">
+          <span id="themeIcon">🌙</span>
+          <span class="btn-label-sm" id="themeLabel">Night</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- HERO HEADER -->
+    <section class="hero-section reveal">
+      <p class="hero-kicker">IT'S ONLY ME AND YOU</p>
+      <h2 class="hero-heading">
+        Keep Shining, <span>Babe</span>
+      </h2>
+      <p class="hero-sub">
+        A quiet corner on the internet made just to remind you how deeply loved, gorgeous, and strong you are.
+      </p>
+    </section>
+
+    <!-- =========================================================
+         MUSIC PLAYER + SYNCED OUTRO LYRICS
+         ========================================================= -->
+    <section class="card music-card reveal" aria-label="Music player and lyrics">
+      <div class="music-top">
+        <div class="vinyl-wrap" id="vinylDisc" aria-hidden="true">
+          <div class="vinyl-ring"></div>
+          <img src="./image.png" alt="" class="vinyl-cover" />
+          <div class="vinyl-hole"></div>
+        </div>
+
+        <div class="track-meta">
+          <div class="track-tag">
+            <span class="eq-bars" id="eqBars" aria-hidden="true">
+              <i></i><i></i><i></i><i></i>
+            </span>
+            <span id="playerStatusText">Outro Cut · 3:24 – 4:08</span>
+          </div>
+          <h3 class="track-title">Coming Up Roses</h3>
+          <p class="track-artist">Harry Styles · Special Part</p>
+        </div>
+
+        <button id="playPauseBtn" class="play-btn" type="button" aria-label="Play or pause music">
+          <svg id="playIcon" class="hidden" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5.14v14l11-7-11-7z"></path>
+          </svg>
+          <svg id="pauseIcon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 5h4v14H6zm8 0h4v14h-4z"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Progress bar for the 3:24 -> 4:08 outro clip -->
+      <div class="progress-wrap">
+        <span class="time-text" id="currentTimeLabel">3:24</span>
+        <div class="progress-track" id="progressTrack" role="slider" aria-label="Song clip progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+          <div class="progress-fill" id="progressFill"></div>
+          <div class="progress-thumb" id="progressThumb"></div>
+        </div>
+        <span class="time-text" id="durationTimeLabel">4:08</span>
+      </div>
+
+      <div class="music-controls-row">
+        <button id="restartClipBtn" class="mini-chip-btn" type="button">
+          ↻ Replay from "It's only me and you"
+        </button>
+        <button id="loopClipBtn" class="mini-chip-btn is-active" type="button" aria-pressed="true">
+          ∞ Loop Part
+        </button>
+        <a
+          class="mini-chip-btn link-chip"
+          href="https://www.youtube.com/watch?v=M4qX5wzx-wY&t=204s"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          ↗ YouTube
+        </a>
+      </div>
+
+      <!-- Fallback notice if opened via file:// or embed blocked -->
+      <div id="audioNotice" class="audio-notice hidden" role="status">
+        <span>⚠️ Music embed needs <code>http://localhost</code> (run <code>buka-website.bat</code>) or tap <b>YouTube</b> above.</span>
+      </div>
+
+      <!-- Synced Lyrics Panel -->
+      <div class="lyrics-box" aria-label="Synced song lyrics">
+        <div class="lyrics-header">
+          <span>NOW SINGING</span>
+          <span class="lyrics-hint">Harry Styles · Outro</span>
+        </div>
+        <ul class="lyrics-list" id="lyricsList">
+          <li class="lyric-line is-active" data-time="204">It's only me and you</li>
+          <li class="lyric-line" data-time="212">La-la-la-la-la</li>
+          <li class="lyric-line" data-time="218">La-la-la-la-la</li>
+          <li class="lyric-line" data-time="224">La-la-la-la-la-la</li>
+          <li class="lyric-line" data-time="231">La-la-la-la-la</li>
+          <li class="lyric-line" data-time="237">La-la-la-la, la</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         UHD SWIPEABLE PHOTO GALLERY (CARD STACK + CAROUSEL)
+         ========================================================= -->
+    <section class="card gallery-card reveal" aria-label="Swipeable UHD photo memories">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">UHD PORTRAITS · SWIPE OR SLIDE</span>
+          <h3 class="section-title">My Favorite Views</h3>
+        </div>
+        <div class="gallery-mode-switch" role="group" aria-label="Photo view mode">
+          <button id="modeStackBtn" class="mode-btn is-active" type="button">Cards</button>
+          <button id="modeCarouselBtn" class="mode-btn" type="button">Slider</button>
+        </div>
+      </div>
+
+      <!-- Photo Stage (supports pointer drag/swipe in both modes) -->
+      <div class="photo-stage" id="photoStage">
+        <!-- Mode 1: Interactive 3D Swipeable Card Stack -->
+        <div class="card-stack-area" id="cardStackArea">
+          <!-- Cards populated cleanly by app.js -->
+        </div>
+
+        <!-- Mode 2: Smooth Slide Track Carousel -->
+        <div class="carousel-area hidden" id="carouselArea">
+          <div class="carousel-track" id="carouselTrack">
+            <!-- Slides populated cleanly by app.js -->
+          </div>
+        </div>
+
+        <!-- Quick Zoom UHD Lightbox Trigger -->
+        <button id="zoomPhotoBtn" class="zoom-float-btn" type="button" title="View full UHD photo" aria-label="View full UHD photo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <span>UHD</span>
+        </button>
+
+        <!-- UHD Filter Toggle -->
+        <button id="enhancePhotoBtn" class="enhance-float-btn is-active" type="button" title="Toggle UHD crisp tone" aria-pressed="true">
+          ✨ Crisp UHD
+        </button>
+      </div>
+
+      <!-- Active caption + slide counter -->
+      <div class="photo-caption-bar">
+        <p class="photo-caption" id="photoCaption">Always shining bright ✨</p>
+        <span class="photo-counter" id="photoCounter">1 / 6</span>
+      </div>
+
+      <!-- Slide Controls: Prev, Dots, Auto-Slide, Next -->
+      <div class="slider-controls">
+        <button id="prevSlideBtn" class="nav-circle-btn" type="button" aria-label="Previous photo">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 18-6-6 6-6"></path>
+          </svg>
+        </button>
+
+        <div class="dots-row" id="dotsRow" role="tablist" aria-label="Photo slides"></div>
+
+        <button id="autoSlideBtn" class="mini-chip-btn" type="button" title="Toggle auto slide" aria-pressed="false">
+          ▶ Auto
+        </button>
+
+        <button id="nextSlideBtn" class="nav-circle-btn" type="button" aria-label="Next photo">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Thumbnail strip for fast jump -->
+      <div class="thumb-strip" id="thumbStrip" aria-label="Photo thumbnails"></div>
+    </section>
+
+    <!-- =========================================================
+         HEARTFELT LOVE & ENCOURAGEMENT LETTER
+         ========================================================= -->
+    <section class="card letter-card reveal" aria-label="Personal letter for you">
+      <div class="letter-ornament" aria-hidden="true">✿ ── ♡ ── ✿</div>
+      <span class="section-eyebrow center">A NOTE FROM MY HEART</span>
+      <h3 class="letter-title">Whenever the day feels heavy...</h3>
+
+      <blockquote class="love-letter-text" id="loveLetterText">
+        Keep going, my pretty, cute, and adorable love. I know things might feel a bit tiring or overwhelming right now, but please remember how strong and amazing you truly are. You’ve got this, and I believe in you with all my heart. No matter how hard the day gets, I’ll always be right here cheering for you, supporting you, and loving you endlessly, babe.
+      </blockquote>
+
+      <div class="letter-signature">
+        <span>Always yours, cheering the loudest for you</span>
+        <span class="sig-script">— Your Biggest Fan ♥</span>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         INTERACTIVE HUG & MOOD BOOSTER (PUVISTOREABLE TOUCH)
+         ========================================================= -->
+    <section class="card interactive-card reveal" aria-label="Interactive hug and mood booster">
+      <span class="section-eyebrow center">NEED A LITTLE BOOST?</span>
+      <h3 class="section-title center">Tap How You're Feeling</h3>
+
+      <div class="mood-pills" id="moodPills">
+        <button class="mood-btn" type="button" data-mood="tired">A bit tired 🥺</button>
+        <button class="mood-btn" type="button" data-mood="overwhelmed">Overwhelmed 😮‍💨</button>
+        <button class="mood-btn" type="button" data-mood="okay">Doing okay 😊</button>
+        <button class="mood-btn" type="button" data-mood="miss">Miss you 🤍</button>
+      </div>
+
+      <div class="mood-reply-box" id="moodReplyBox" aria-live="polite">
+        Pick a mood above or tap the hug button whenever you need me 🌹
+      </div>
+
+      <div class="hug-action-wrap">
+        <button id="sendHugBtn" class="hug-btn" type="button">
+          <span class="hug-heart">🫂</span>
+          <span>Send Me a Virtual Hug</span>
+          <span class="hug-count" id="hugCountBadge">0</span>
+        </button>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <p>Made with all my heart · Only me &amp; you ♥</p>
+    </footer>
+  </main>
+
+  <!-- =========================================================
+       FULLSCREEN UHD PHOTO LIGHTBOX
+       ========================================================= -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="UHD Photo Preview">
+    <button id="closeLightboxBtn" class="lightbox-close" type="button" aria-label="Close UHD view">✕</button>
+    <button id="lbPrevBtn" class="lightbox-nav lb-prev" type="button" aria-label="Previous photo">‹</button>
+    <figure class="lightbox-figure">
+      <img id="lightboxImg" src="" alt="UHD Portrait" />
+      <figcaption id="lightboxCaption"></figcaption>
+    </figure>
+    <button id="lbNextBtn" class="lightbox-nav lb-next" type="button" aria-label="Next photo">›</button>
+  </div>
+
+  <!-- YouTube IFrame API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
