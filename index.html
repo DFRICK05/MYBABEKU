@@ -24,8 +24,8 @@
     <div class="glow glow-3"></div>
   </div>
 
-  <!-- Optional Local Audio Fallback (if lagu.mp3 / music.mp3 exists) -->
-  <audio id="localAudio" preload="auto"></audio>
+  <!-- Primary Local MP3 Audio Player -->
+  <audio id="localAudio" src="./lagu.mp3" preload="auto"></audio>
 
   <!-- =========================================================
        STAGE 1: ENVELOPE / GIFT COVER SCREEN
@@ -122,7 +122,7 @@
             <span class="eq-bars" id="eqBars" aria-hidden="true">
               <i></i><i></i><i></i><i></i>
             </span>
-            <span id="playerStatusText">Outro Cut · 3:24 – 4:08</span>
+            <span id="playerStatusText">Outro Cut · Local Audio</span>
           </div>
           <h3 class="track-title">Coming Up Roses</h3>
           <p class="track-artist">Harry Styles · Special Part</p>
@@ -138,14 +138,14 @@
         </button>
       </div>
 
-      <!-- Progress bar for the 3:24 -> 4:08 outro clip -->
+      <!-- Progress bar for the 0:00 -> 0:43 outro clip -->
       <div class="progress-wrap">
-        <span class="time-text" id="currentTimeLabel">3:24</span>
+        <span class="time-text" id="currentTimeLabel">0:00</span>
         <div class="progress-track" id="progressTrack" role="slider" aria-label="Song clip progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
           <div class="progress-fill" id="progressFill"></div>
           <div class="progress-thumb" id="progressThumb"></div>
         </div>
-        <span class="time-text" id="durationTimeLabel">4:08</span>
+        <span class="time-text" id="durationTimeLabel">0:43</span>
       </div>
 
       <div class="music-controls-row">
@@ -155,24 +155,6 @@
         <button id="loopClipBtn" class="mini-chip-btn is-active" type="button" aria-pressed="true">
           ∞ Loop Part
         </button>
-        <a
-          class="mini-chip-btn link-chip"
-          href="https://www.youtube.com/watch?v=M4qX5wzx-wY&t=204s"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          ↗ YouTube
-        </a>
-      </div>
-
-      <!-- Compact Visible YouTube Player (prevents YouTube hidden-iframe pause/blocks) -->
-      <div class="yt-mini-wrap" id="ytMiniWrap">
-        <div id="ytPlayer"></div>
-      </div>
-
-      <!-- Fallback notice if opened via file:// or embed blocked -->
-      <div id="audioNotice" class="audio-notice hidden" role="status">
-        <span>⚠️ Music embed needs <code>http://localhost</code> (run <code>buka-website.bat</code>) or tap <b>YouTube</b> above.</span>
       </div>
 
       <!-- Synced Lyrics Panel -->
@@ -182,12 +164,12 @@
           <span class="lyrics-hint">Harry Styles · Outro</span>
         </div>
         <ul class="lyrics-list" id="lyricsList">
-          <li class="lyric-line is-active" data-time="204">It's only me and you</li>
-          <li class="lyric-line" data-time="212">La-la-la-la-la</li>
-          <li class="lyric-line" data-time="218">La-la-la-la-la</li>
-          <li class="lyric-line" data-time="224">La-la-la-la-la-la</li>
-          <li class="lyric-line" data-time="231">La-la-la-la-la</li>
-          <li class="lyric-line" data-time="237">La-la-la-la, la</li>
+          <li class="lyric-line is-active" data-time="0">It's only me and you</li>
+          <li class="lyric-line" data-time="7">La-la-la-la-la</li>
+          <li class="lyric-line" data-time="13">La-la-la-la-la</li>
+          <li class="lyric-line" data-time="20">La-la-la-la-la-la</li>
+          <li class="lyric-line" data-time="27">La-la-la-la-la</li>
+          <li class="lyric-line" data-time="34">La-la-la-la, la</li>
         </ul>
       </div>
     </section>
@@ -332,8 +314,6 @@
     <button id="lbNextBtn" class="lightbox-nav lb-next" type="button" aria-label="Next photo">›</button>
   </div>
 
-  <!-- YouTube IFrame API -->
-  <script src="https://www.youtube.com/iframe_api"></script>
   <script src="./app.js"></script>
 </body>
 </html>
